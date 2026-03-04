@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StockScreener Pro</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M2 20L8 13L13 17L19 8L26 14" stroke="#22c55e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="26" cy="14" r="2" fill="#22c55e"/>
+        </svg>
+        <span class="logo-text">StockScreener <span class="logo-pro">Pro</span></span>
+      </div>
+      <nav class="nav">
+        <a href="#" class="nav-link active">Screener</a>
+        <a href="#" class="nav-link">Watchlist</a>
+        <a href="#" class="nav-link">Markets</a>
+      </nav>
+      <div class="header-actions">
+        <div class="search-bar">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="5" stroke="#94a3b8" stroke-width="1.5"/><path d="M11 11L14 14" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <input type="text" id="globalSearch" placeholder="Search ticker or company..." />
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main -->
+  <main class="main">
+    <!-- Filters Panel -->
+    <aside class="filters-panel" id="filtersPanel">
+      <div class="filters-header">
+        <h2>Filters</h2>
+        <button class="btn-reset" id="resetFilters">Reset All</button>
+      </div>
+
+      <!-- Sector -->
+      <div class="filter-group">
+        <label class="filter-label">Sector</label>
+        <select class="filter-select" id="filterSector">
+          <option value="">All Sectors</option>
+          <option value="Technology">Technology</option>
+          <option value="Healthcare">Healthcare</option>
+          <option value="Finance">Finance</option>
+          <option value="Energy">Energy</option>
+          <option value="Consumer">Consumer</option>
+          <option value="Industrials">Industrials</option>
+          <option value="Materials">Materials</option>
+          <option value="Utilities">Utilities</option>
+        </select>
+      </div>
+
+      <!-- Market Cap -->
+      <div class="filter-group">
+        <label class="filter-label">Market Cap</label>
+        <select class="filter-select" id="filterMarketCap">
+          <option value="">Any</option>
+          <option value="mega">Mega Cap (&gt;$200B)</option>
+          <option value="large">Large Cap ($10B–$200B)</option>
+          <option value="mid">Mid Cap ($2B–$10B)</option>
+          <option value="small">Small Cap ($300M–$2B)</option>
+          <option value="micro">Micro Cap (&lt;$300M)</option>
+        </select>
+      </div>
+
+      <!-- P/E Ratio -->
+      <div class="filter-group">
+        <label class="filter-label">P/E Ratio</label>
+        <div class="range-inputs">
+          <input type="number" class="range-input" id="peMin" placeholder="Min" min="0" />
+          <span class="range-sep">–</span>
+          <input type="number" class="range-input" id="peMax" placeholder="Max" min="0" />
+        </div>
+      </div>
+
+      <!-- Dividend Yield -->
+      <div class="filter-group">
+        <label class="filter-label">Dividend Yield (%)</label>
+        <div class="range-inputs">
+          <input type="number" class="range-input" id="divMin" placeholder="Min" min="0" step="0.1" />
+          <span class="range-sep">–</span>
+          <input type="number" class="range-input" id="divMax" placeholder="Max" min="0" step="0.1" />
+        </div>
+      </div>
+
+      <!-- 52W Change -->
+      <div class="filter-group">
+        <label class="filter-label">52-Week Change (%)</label>
+        <div class="range-inputs">
+          <input type="number" class="range-input" id="w52Min" placeholder="Min" />
+          <span class="range-sep">–</span>
+          <input type="number" class="range-input" id="w52Max" placeholder="Max" />
+        </div>
+      </div>
+
+      <!-- Price -->
+      <div class="filter-group">
+        <label class="filter-label">Price ($)</label>
+        <div class="range-inputs">
+          <input type="number" class="range-input" id="priceMin" placeholder="Min" min="0" />
+          <span class="range-sep">–</span>
+          <input type="number" class="range-input" id="priceMax" placeholder="Max" min="0" />
+        </div>
+      </div>
+
+      <!-- Revenue Growth -->
+      <div class="filter-group">
+        <label class="filter-label">Revenue Growth (%)</label>
+        <div class="range-inputs">
+          <input type="number" class="range-input" id="revMin" placeholder="Min" />
+          <span class="range-sep">–</span>
+          <input type="number" class="range-input" id="revMax" placeholder="Max" />
+        </div>
+      </div>
+
+      <button class="btn-apply" id="applyFilters">Apply Filters</button>
+    </aside>
+
+    <!-- Content Area -->
+    <section class="content">
+      <!-- Summary Bar -->
+      <div class="summary-bar">
+        <div class="summary-stat">
+          <span class="stat-value" id="statTotal">—</span>
+          <span class="stat-label">Stocks</span>
+        </div>
+        <div class="summary-stat">
+          <span class="stat-value green" id="statGainers">—</span>
+          <span class="stat-label">Gainers</span>
+        </div>
+        <div class="summary-stat">
+          <span class="stat-value red" id="statLosers">—</span>
+          <span class="stat-label">Losers</span>
+        </div>
+        <div class="summary-stat">
+          <span class="stat-value" id="statAvgPE">—</span>
+          <span class="stat-label">Avg P/E</span>
+        </div>
+        <div class="summary-spacer"></div>
+        <div class="view-toggle">
+          <button class="view-btn active" id="tableViewBtn" title="Table View">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="1" y="1" width="14" height="3" rx="1" fill="currentColor"/><rect x="1" y="6" width="14" height="3" rx="1" fill="currentColor"/><rect x="1" y="11" width="14" height="3" rx="1" fill="currentColor"/></svg>
+          </button>
+          <button class="view-btn" id="cardViewBtn" title="Card View">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="1" y="1" width="6" height="6" rx="1" fill="currentColor"/><rect x="9" y="1" width="6" height="6" rx="1" fill="currentColor"/><rect x="1" y="9" width="6" height="6" rx="1" fill="currentColor"/><rect x="9" y="9" width="6" height="6" rx="1" fill="currentColor"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Table View -->
+      <div id="tableView">
+        <div class="table-wrapper">
+          <table class="stocks-table" id="stocksTable">
+            <thead>
+              <tr>
+                <th class="sortable" data-col="ticker">Ticker <span class="sort-icon">↕</span></th>
+                <th class="sortable" data-col="company">Company <span class="sort-icon">↕</span></th>
+                <th class="sortable" data-col="sector">Sector <span class="sort-icon">↕</span></th>
+                <th class="sortable" data-col="price">Price <span class="sort-icon">↕</span></th>
+                <th class="sortable" data-col="change1d">1D % <span class="sort-icon">↕</span></th>
+                <th class="sortable" data-col="change52w">52W % <span class="sort-icon">↕</span></th>
+                <th class="sortable" data-col="marketCap">Mkt Cap <span class="sort-icon">↕</span></th>
+                <th class="sortable" data-col="pe">P/E <span class="sort-icon">↕</span></th>
+                <th class="sortable" data-col="dividend">Div Yield <span class="sort-icon">↕</span></th>
+                <th class="sortable" data-col="revenueGrowth">Rev Growth <span class="sort-icon">↕</span></th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
+        <div class="pagination" id="pagination"></div>
+      </div>
+
+      <!-- Card View -->
+      <div id="cardView" class="hidden">
+        <div class="cards-grid" id="cardsGrid"></div>
+        <div class="pagination" id="paginationCards"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Stock Detail Modal -->
+  <div class="modal-overlay hidden" id="modalOverlay">
+    <div class="modal" id="stockModal">
+      <button class="modal-close" id="modalClose">×</button>
+      <div class="modal-header">
+        <div>
+          <span class="modal-ticker" id="modalTicker"></span>
+          <h2 class="modal-company" id="modalCompany"></h2>
+        </div>
+        <div class="modal-price-block">
+          <span class="modal-price" id="modalPrice"></span>
+          <span class="modal-change" id="modalChange"></span>
+        </div>
+      </div>
+      <div class="modal-chart-wrap">
+        <canvas id="priceChart" width="680" height="220"></canvas>
+      </div>
+      <div class="modal-stats">
+        <div class="modal-stat"><span class="ms-label">Market Cap</span><span class="ms-val" id="msMktCap"></span></div>
+        <div class="modal-stat"><span class="ms-label">P/E Ratio</span><span class="ms-val" id="msPE"></span></div>
+        <div class="modal-stat"><span class="ms-label">Div Yield</span><span class="ms-val" id="msDiv"></span></div>
+        <div class="modal-stat"><span class="ms-label">52W High</span><span class="ms-val" id="ms52H"></span></div>
+        <div class="modal-stat"><span class="ms-label">52W Low</span><span class="ms-val" id="ms52L"></span></div>
+        <div class="modal-stat"><span class="ms-label">Volume</span><span class="ms-val" id="msVol"></span></div>
+        <div class="modal-stat"><span class="ms-label">Sector</span><span class="ms-val" id="msSec"></span></div>
+        <div class="modal-stat"><span class="ms-label">Rev Growth</span><span class="ms-val" id="msRev"></span></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
